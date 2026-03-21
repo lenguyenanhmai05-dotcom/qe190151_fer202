@@ -59,7 +59,6 @@ export function AddRecipeForm({
         cooking_time: cookingTime,
         dietary_tag: dietaryTag,
         image_url: publicUrl,
-        user_id: user.id,
       });
 
       // Clear form

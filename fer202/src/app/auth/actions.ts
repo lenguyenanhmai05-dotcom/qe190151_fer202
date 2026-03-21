@@ -172,18 +172,30 @@ export async function updateRecipe(
   return { success: true, data };
 }
 
-export async function addRecipe(recipe: {
+export async function addRecipe(recipeData: {
   name: string;
   cooking_time: string;
   dietary_tag?: string;
   image_url?: string;
-  user_id: string;
 }) {
   const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  
+  if (!user) {
+    throw new Error("You must be logged in to add a recipe");
+  }
+
+  const recipe = {
+    ...recipeData,
+    user_id: user.id,
+  };
 
   const { error } = await supabase.from("recipes").insert(recipe);
 
-  if (error) throw error;
+  if (error) {
+    console.error("Supabase insert error:", error);
+    throw error;
+  }
 
   revalidatePath("/", "layout");
   revalidatePath("/dashboard", "page");
