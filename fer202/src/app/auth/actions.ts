@@ -7,8 +7,6 @@ import { redirect } from "next/navigation";
 export async function login(formData: FormData) {
   const supabase = await createClient();
 
-  // type-casting here for convenience
-  // in practice, you should use a form validation library
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
 
@@ -68,14 +66,27 @@ export async function logout() {
 
 export async function deleteRecipe(recipeId: string, imageUrl?: string) {
   const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    console.error("Delete failed: No user found");
+    throw new Error("Unauthorized");
+  }
+
+  console.log("Deleting recipe:", recipeId, "for user:", user.id);
 
   // 1. Delete record
-  const { error: deleteError } = await supabase
+  const { error: deleteError, count } = await supabase
     .from("recipes")
-    .delete()
-    .eq("id", recipeId);
+    .delete({ count: "exact" })
+    .eq("id", recipeId)
+    .eq("user_id", user.id); // Extra safety/check
 
-  if (deleteError) throw deleteError;
+  if (deleteError) {
+    console.error("Supabase delete error:", deleteError);
+    throw deleteError;
+  }
+
+  console.log("Deleted count:", count);
 
   // 2. Delete image from storage if exists
   if (imageUrl) {
@@ -105,7 +116,6 @@ export async function updateRecipe(
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new Error("Unauthorized");
 
-    // Upload new image
     const fileExt = newImage.name.split(".").pop();
     const fileName = `${Math.random()}.${fileExt}`;
     const filePath = `${user.id}/${fileName}`;
@@ -116,7 +126,6 @@ export async function updateRecipe(
 
     if (uploadError) throw uploadError;
 
-    // Get public URL
     const { data: { publicUrl: newPublicUrl } } = supabase.storage
       .from("recipe-images")
       .getPublicUrl(filePath);
@@ -129,6 +138,15 @@ export async function updateRecipe(
     }
   }
 
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) {
+    console.error("Update failed: No user found");
+    throw new Error("Unauthorized");
+  }
+
+  console.log("Updating recipe:", recipeId, "for user:", user.id);
+  console.log("Values:", { name, cookingTime, dietaryTag });
+
   const { data, error } = await supabase
     .from("recipes")
     .update({
@@ -138,6 +156,7 @@ export async function updateRecipe(
       image_url: publicUrl,
     })
     .eq("id", recipeId)
+    .eq("user_id", user.id) // Ensure only owner can update
     .select();
 
   if (error) {
@@ -145,12 +164,14 @@ export async function updateRecipe(
     throw error;
   }
 
+  console.log("Updated data:", data);
 
   revalidatePath("/", "layout");
   revalidatePath("/dashboard", "page");
 
   return { success: true, data };
 }
+
 export async function addRecipe(recipe: {
   name: string;
   cooking_time: string;

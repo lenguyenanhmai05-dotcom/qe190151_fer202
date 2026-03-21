@@ -40,13 +40,13 @@ export default async function Home() {
         </div>
 
         {/* Recipe Management Actions */}
-        <div className="flex flex-col items-center mb-20 overflow-x-hidden">
+        <div className="flex flex-col items-center mb-20">
           {user ? (
-            <div className="relative group overflow-x-hidden">
+            <div className="relative group">
               <div className="absolute -inset-1 bg-gradient-to-r from-primary to-accent rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200"></div>
               <a 
                 href="/dashboard" 
-                className="relative flex items-center bg-white dark:bg-black px-8 py-4 rounded-xl font-bold text-lg border border-primary/20 shadow-xl hover:shadow-primary/20 transition-all hover:scale-[1.02]"
+                className="relative flex items-center bg-white dark:bg-black px-8 py-4 rounded-xl font-bold text-lg border border-primary/20 shadow-xl hover:shadow-primary/20 transition-all hover:scale-[1.02] overflow-hidden whitespace-nowrap"
               >
                 <ChefHat className="mr-3 h-6 w-6 text-primary" />
                 Go to Dashboard to manage your recipes
