@@ -67,14 +67,14 @@ export async function logout() {
 export async function deleteRecipe(recipeId: string, imageUrl?: string) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
-    console.error("Delete failed: No user found");
-    throw new Error("Unauthorized");
-  }
-
-  console.log("Deleting recipe:", recipeId, "for user:", user.id);
+  if (!user) throw new Error("Unauthorized");
 
   // 1. Delete record
+  const { error: deleteError, count } = await supabase
+    .from("recipes")
+    .delete({ count: "exact" })
+    .eq("id", recipeId);
+
   if (deleteError) throw deleteError;
 
   if (count === 0) {
@@ -132,13 +132,7 @@ export async function updateRecipe(
   }
 
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
-    console.error("Update failed: No user found");
-    throw new Error("Unauthorized");
-  }
-
-  console.log("Updating recipe:", recipeId, "for user:", user.id);
-  console.log("Values:", { name, cookingTime, dietaryTag });
+  if (!user) throw new Error("Unauthorized");
 
   const { data, error } = await supabase
     .from("recipes")
