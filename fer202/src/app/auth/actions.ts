@@ -78,8 +78,7 @@ export async function deleteRecipe(recipeId: string, imageUrl?: string) {
   const { error: deleteError, count } = await supabase
     .from("recipes")
     .delete({ count: "exact" })
-    .eq("id", recipeId)
-    .eq("user_id", user.id); // Extra safety/check
+    .eq("id", recipeId);
 
   if (deleteError) {
     console.error("Supabase delete error:", deleteError);
@@ -156,7 +155,6 @@ export async function updateRecipe(
       image_url: publicUrl,
     })
     .eq("id", recipeId)
-    .eq("user_id", user.id) // Ensure only owner can update
     .select();
 
   if (error) {
