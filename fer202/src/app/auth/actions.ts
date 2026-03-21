@@ -75,21 +75,11 @@ export async function deleteRecipe(recipeId: string, imageUrl?: string) {
   console.log("Deleting recipe:", recipeId, "for user:", user.id);
 
   // 1. Delete record
-  const { error: deleteError, count } = await supabase
-    .from("recipes")
-    .delete({ count: "exact" })
-    .eq("id", recipeId);
-
-  if (deleteError) {
-    console.error("Supabase delete error:", deleteError);
-    throw deleteError;
-  }
+  if (deleteError) throw deleteError;
 
   if (count === 0) {
     throw new Error("Permission denied: You do not have permission to delete this recipe or it does not exist.");
   }
-
-  console.log("Deleted count:", count);
 
   // 2. Delete image from storage if exists
   if (imageUrl) {
@@ -161,16 +151,11 @@ export async function updateRecipe(
     .eq("id", recipeId)
     .select();
 
-  if (error) {
-    console.error("Supabase update error:", error);
-    throw error;
-  }
+  if (error) throw error;
 
   if (!data || data.length === 0) {
     throw new Error("Permission denied: You do not have permission to update this recipe or it does not exist.");
   }
-
-  console.log("Updated data:", data);
 
   revalidatePath("/", "layout");
   revalidatePath("/dashboard", "page");
@@ -198,10 +183,7 @@ export async function addRecipe(recipeData: {
 
   const { error } = await supabase.from("recipes").insert(recipe);
 
-  if (error) {
-    console.error("Supabase insert error:", error);
-    throw error;
-  }
+  if (error) throw error;
 
   revalidatePath("/", "layout");
   revalidatePath("/dashboard", "page");
