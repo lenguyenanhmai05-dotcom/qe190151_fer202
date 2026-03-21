@@ -85,6 +85,10 @@ export async function deleteRecipe(recipeId: string, imageUrl?: string) {
     throw deleteError;
   }
 
+  if (count === 0) {
+    throw new Error("Permission denied: You do not have permission to delete this recipe or it does not exist.");
+  }
+
   console.log("Deleted count:", count);
 
   // 2. Delete image from storage if exists
@@ -160,6 +164,10 @@ export async function updateRecipe(
   if (error) {
     console.error("Supabase update error:", error);
     throw error;
+  }
+
+  if (!data || data.length === 0) {
+    throw new Error("Permission denied: You do not have permission to update this recipe or it does not exist.");
   }
 
   console.log("Updated data:", data);
