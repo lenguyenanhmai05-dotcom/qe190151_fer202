@@ -87,12 +87,14 @@ export async function deleteRecipe(recipeId: string, imageUrl?: string) {
   revalidatePath("/dashboard", "page");
 }
 
-export async function updateRecipe(recipeId: string, formData: FormData) {
+export async function updateRecipe(
+  recipeId: string, 
+  name: string, 
+  cookingTime: string, 
+  dietaryTag: string, 
+  formData: FormData
+) {
   const supabase = await createClient();
-
-  const name = formData.get("name") as string;
-  const cookingTime = formData.get("cookingTime") as string;
-  const dietaryTag = formData.get("dietaryTag") as string;
   const newImage = formData.get("image") as File | null;
   const oldImageUrl = formData.get("oldImageUrl") as string;
 
@@ -118,17 +120,16 @@ export async function updateRecipe(recipeId: string, formData: FormData) {
     const { data: { publicUrl: newPublicUrl } } = supabase.storage
       .from("recipe-images")
       .getPublicUrl(filePath);
-    
+
     publicUrl = newPublicUrl;
 
-    // Delete old image from storage if it exists
     if (oldImageUrl) {
       const oldPath = oldImageUrl.split("/").slice(-2).join("/");
       await supabase.storage.from("recipe-images").remove([oldPath]);
     }
   }
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("recipes")
     .update({
       name,
@@ -136,7 +137,30 @@ export async function updateRecipe(recipeId: string, formData: FormData) {
       dietary_tag: dietaryTag,
       image_url: publicUrl,
     })
-    .eq("id", recipeId);
+    .eq("id", recipeId)
+    .select();
+
+  if (error) {
+    console.error("Supabase update error:", error);
+    throw error;
+  }
+
+
+  revalidatePath("/", "layout");
+  revalidatePath("/dashboard", "page");
+
+  return { success: true, data };
+}
+export async function addRecipe(recipe: {
+  name: string;
+  cooking_time: string;
+  dietary_tag?: string;
+  image_url?: string;
+  user_id: string;
+}) {
+  const supabase = await createClient();
+
+  const { error } = await supabase.from("recipes").insert(recipe);
 
   if (error) throw error;
 

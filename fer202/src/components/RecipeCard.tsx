@@ -9,8 +9,8 @@ interface RecipeCardProps {
 
 export function RecipeCard({ recipe }: RecipeCardProps) {
   return (
-    <Card className="overflow-hidden h-full flex flex-col transition-all duration-300 hover:shadow-xl hover:-translate-y-1 border-primary/10">
-      <div className="aspect-video relative overflow-hidden bg-muted">
+    <Card className="overflow-hidden h-full flex flex-col transition-all duration-300 hover:shadow-xl hover:-translate-y-1 border-primary/10 p-0 rounded-2xl">
+      <div className="aspect-square relative overflow-hidden bg-muted rounded-t-2xl">
         {recipe.image_url ? (
           <img
             src={recipe.image_url}

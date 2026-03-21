@@ -1,7 +1,8 @@
 import { createClient } from "@/utils/supabase/server";
 import { AddRecipeForm } from "@/components/AddRecipeForm";
+import { AddRecipeDialog } from "@/components/AddRecipeDialog";
 import { DashboardRecipeList } from "@/components/DashboardRecipeList";
-import { LayoutDashboard, PlusCircle } from "lucide-react";
+import { LayoutDashboard } from "lucide-react";
 import { Suspense } from "react";
 import { Loader2 } from "lucide-react";
 
@@ -34,24 +35,22 @@ export default async function DashboardPage() {
       </div>
 
       <main className="container mx-auto px-4 py-12 max-w-7xl">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Sidebar / Add Form */}
-          <div className="lg:col-span-4 space-y-8 overflow-x-hidden">
-            <div className="sticky top-24">
-              <h2 className="text-2xl font-bold mb-6 flex items-center">
-                <PlusCircle className="mr-2 text-primary h-6 w-6" /> Add New Recipe
-              </h2>
-              <AddRecipeForm />
-            </div>
+        <div className="flex flex-col space-y-12">
+          {/* Action Row */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-6 border-b border-primary/10">
+            <h2 className="text-3xl font-black text-foreground/90 flex items-center">
+              Your Recipes Collection
+            </h2>
+            <AddRecipeDialog />
           </div>
 
           {/* Main Content / Recipe List */}
-          <div className="lg:col-span-8 overflow-x-hidden">
-            <h2 className="text-2xl font-bold mb-6">Your Recipes</h2>
+          <div className="overflow-x-hidden">
             <Suspense fallback={
-              <div className="flex flex-col items-center justify-center py-20 bg-muted/10 rounded-3xl border-2 border-dashed border-muted/30">
-                <Loader2 className="h-10 w-10 text-primary animate-spin mb-4" />
-                <p className="text-muted-foreground">Loading your recipes...</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {[1, 2, 3, 4].map(i => (
+                  <div key={i} className="aspect-square rounded-3xl bg-muted animate-pulse" />
+                ))}
               </div>
             }>
               <DashboardRecipeList />

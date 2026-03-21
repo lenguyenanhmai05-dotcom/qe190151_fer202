@@ -21,7 +21,7 @@ export function Dialog({ isOpen, onClose, title, children }: DialogProps) {
         className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300"
         onClick={onClose}
       />
-      <div className="relative w-full max-w-lg rounded-3xl bg-white p-8 shadow-2xl animate-in zoom-in-95 fade-in slide-in-from-bottom-4 duration-300">
+      <div className="relative w-full max-w-lg rounded-2xl bg-white p-8 shadow-2xl animate-in zoom-in-95 fade-in slide-in-from-bottom-4 duration-300">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-2xl font-bold text-primary">{title}</h2>
           <Button variant="ghost" size="icon" onClick={onClose} className="rounded-full hover:bg-primary/10">
@@ -63,7 +63,7 @@ export function AlertDialog({
         className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300"
         onClick={onClose}
       />
-      <div className="relative w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl animate-in zoom-in-95 fade-in slide-in-from-bottom-4 duration-300">
+      <div className="relative w-full max-w-md rounded-2xl bg-white p-8 shadow-2xl animate-in zoom-in-95 fade-in slide-in-from-bottom-4 duration-300">
         <h2 className="text-xl font-bold text-foreground mb-2">{title}</h2>
         <p className="text-muted-foreground mb-8 leading-relaxed">
           {description}
